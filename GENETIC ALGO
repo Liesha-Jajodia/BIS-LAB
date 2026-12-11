@@ -1,0 +1,56 @@
+import random
+
+N = 6
+L = 5
+Pc = 0.8
+Pm = 0.01
+MaxGen = 50
+lb = 0
+ub = 10
+
+def fitness(x):
+    return 1 / (1 + x**2)
+
+def decode(bits):
+    decimal = int(bits, 2)
+    return lb + decimal * (ub - lb) / (2**L - 1)
+
+population = [''.join(random.choice('01') for _ in range(L)) for _ in range(N)]
+
+for gen in range(MaxGen):
+
+    values = [decode(ch) for ch in population]
+    fitness_values = [fitness(x) for x in values]
+
+    best_index = fitness_values.index(max(fitness_values))
+    best = population[best_index]
+
+    new_population = [best]
+
+    while len(new_population) < N:
+
+        p1 = random.choices(population, weights=fitness_values)[0]
+        p2 = random.choices(population, weights=fitness_values)[0]
+
+        if random.random() < Pc:
+            point = random.randint(1, L - 1)
+            c1 = p1[:point] + p2[point:]
+            c2 = p2[:point] + p1[point:]
+        else:
+            c1, c2 = p1, p2
+
+        c1 = ''.join('1' if random.random() < Pm and b == '0'
+                     else '0' if random.random() < Pm and b == '1'
+                     else b for b in c1)
+
+        c2 = ''.join('1' if random.random() < Pm and b == '0'
+                     else '0' if random.random() < Pm and b == '1'
+                     else b for b in c2)
+
+        new_population.extend([c1, c2])
+
+    population = new_population[:N]
+
+best_x = decode(best)
+print("Best solution:", best_x)
+print("Best fitness:", fitness(best_x))
